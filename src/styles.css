@@ -141,11 +141,47 @@ p,
   gap: 0.75rem;
 }
 
+.result-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  color: #57534e;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.reviews {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.reviews li,
 .results article {
   padding: 0.95rem 1rem;
   border: 1px solid #e7e5e4;
   border-radius: 0.9rem;
   background: #fff;
+}
+
+.results h2,
+.page > h2 {
+  margin: 1.5rem 0 0;
+  font-size: 1.05rem;
 }
 
 .results h2 {
