@@ -122,59 +122,59 @@ export function SearchPage() {
         <Status kind="empty" title="No places match" detail="Try another word, category, or place." />
       ) : null}
       {phase === 'ready' && places.length > 0 ? (
-        <>
-          <ul className="results">
-            {places.map((place) => (
-              <li key={place.id}>
-                <article>
-                  <h2>{place.name}</h2>
-                  <p className="description">{place.description}</p>
-                  <p className="meta">
-                    <span>
-                      <Tag aria-hidden="true" />
-                      {place.category}
-                    </span>
-                    <span>
-                      <MapPin aria-hidden="true" />
-                      {place.city}, {place.state}
-                    </span>
-                    <span>
-                      <Star aria-hidden="true" />
-                      {place.avg_rating.toFixed(1)}
-                    </span>
-                    <span>{place.review_count} reviews</span>
-                  </p>
-                </article>
-              </li>
-            ))}
-          </ul>
-          <div className="pager">
-            {query.page > 1 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setPhase('loading')
-                  setQuery({ ...query, page: query.page - 1 })
-                }}
-              >
-                <ChevronLeft aria-hidden="true" />
-                Previous
-              </button>
-            ) : null}
-            {places.length === pageSize ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setPhase('loading')
-                  setQuery({ ...query, page: query.page + 1 })
-                }}
-              >
-                Next
-                <ChevronRight aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
-        </>
+        <ul className="results">
+          {places.map((place) => (
+            <li key={place.id}>
+              <article>
+                <h2>{place.name}</h2>
+                <p className="description">{place.description}</p>
+                <p className="meta">
+                  <span>
+                    <Tag aria-hidden="true" />
+                    {place.category}
+                  </span>
+                  <span>
+                    <MapPin aria-hidden="true" />
+                    {place.city}, {place.state}
+                  </span>
+                  <span>
+                    <Star aria-hidden="true" />
+                    {place.avg_rating.toFixed(1)}
+                  </span>
+                  <span>{place.review_count} reviews</span>
+                </p>
+              </article>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {phase === 'ready' && (query.page > 1 || places.length === pageSize) ? (
+        <div className="pager">
+          {query.page > 1 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPhase('loading')
+                setQuery({ ...query, page: query.page - 1 })
+              }}
+            >
+              <ChevronLeft aria-hidden="true" />
+              Previous
+            </button>
+          ) : null}
+          {places.length === pageSize ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPhase('loading')
+                setQuery({ ...query, page: query.page + 1 })
+              }}
+            >
+              Next
+              <ChevronRight aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </main>
   )
