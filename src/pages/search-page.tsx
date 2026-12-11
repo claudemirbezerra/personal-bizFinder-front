@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ChevronLeft, ChevronRight, MapPin, Search, Star, Store, Tag } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { pageSize, searchBusinesses } from '../api/businesses'
 import type { Business } from '../api/types'
 import { Status } from '../components/status'
@@ -125,6 +126,7 @@ export function SearchPage() {
         <ul className="results">
           {places.map((place) => (
             <li key={place.id}>
+              <Link className="result-link" to={`/businesses/${place.id}`}>
               <article>
                 <h2>{place.name}</h2>
                 <p className="description">{place.description}</p>
@@ -144,6 +146,7 @@ export function SearchPage() {
                   <span>{place.review_count} reviews</span>
                 </p>
               </article>
+              </Link>
             </li>
           ))}
         </ul>
