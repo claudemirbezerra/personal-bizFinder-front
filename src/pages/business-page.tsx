@@ -140,7 +140,7 @@ export function BusinessPage() {
           ))}
         </ul>
       )}
-      {cursor.offset > 0 || reviews.length === reviewPageSize ? (
+      {cursor.offset > 0 || cursor.offset + reviews.length < business.review_count ? (
         <div className="pager">
           {cursor.offset > 0 ? (
             <button
@@ -154,7 +154,7 @@ export function BusinessPage() {
               Newer
             </button>
           ) : null}
-          {reviews.length === reviewPageSize ? (
+          {cursor.offset + reviews.length < business.review_count ? (
             <button
               type="button"
               onClick={() => {
