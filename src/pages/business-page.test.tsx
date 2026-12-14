@@ -7,9 +7,24 @@ vi.mock('../api/businesses', () => ({
   getBusiness: vi.fn(),
 }))
 
+const createReview = vi.fn()
+const signIn = vi.fn()
+
 vi.mock('../api/reviews', () => ({
   listReviews: vi.fn(),
   reviewPageSize: 20,
+  createReview: (...args: unknown[]) => createReview(...args),
+}))
+
+vi.mock('../auth/session', () => ({
+  useSession: () => ({
+    authenticated: false,
+    name: null,
+    notice: null,
+    signIn: (...args: unknown[]) => signIn(...args),
+    createAccount: vi.fn(),
+    signOut: vi.fn(),
+  }),
 }))
 
 import { getBusiness } from '../api/businesses'
@@ -47,6 +62,8 @@ describe('BusinessPage', () => {
   beforeEach(() => {
     vi.mocked(getBusiness).mockReset()
     vi.mocked(listReviews).mockReset()
+    createReview.mockReset()
+    signIn.mockReset()
   })
 
   it('shows the place and its review without asking to sign in', async () => {
@@ -106,5 +123,17 @@ describe('BusinessPage', () => {
 
     expect(await screen.findByText('Last note')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Older/i })).toBeNull()
+  })
+
+  it('does not post a review while signed out', async () => {
+    vi.mocked(getBusiness).mockResolvedValue(place)
+    vi.mocked(listReviews).mockResolvedValue([])
+
+    renderPlace()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Write a review' }))
+
+    expect(createReview).not.toHaveBeenCalled()
+    expect(signIn).toHaveBeenCalledOnce()
   })
 })

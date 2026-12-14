@@ -4,6 +4,7 @@ import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, MapPin, Star, Tag } fro
 import { getBusiness } from '../api/businesses'
 import { listReviews, reviewPageSize } from '../api/reviews'
 import type { Business, Review } from '../api/types'
+import { ReviewForm } from '../components/review-form'
 import { Status } from '../components/status'
 
 type Phase = 'loading' | 'missing' | 'ready' | 'failure'
@@ -117,6 +118,16 @@ export function BusinessPage() {
         </span>
         <span>{business.review_count} reviews</span>
       </p>
+
+      <ReviewForm
+        businessId={business.id}
+        onCreated={(review) => setReviews((current) => [review, ...current])}
+        onSaved={() => {
+          void getBusiness(placeId).then((next) => {
+            if (next) setBusiness(next)
+          })
+        }}
+      />
 
       <h2>Reviews</h2>
       {reviews.length === 0 ? (
