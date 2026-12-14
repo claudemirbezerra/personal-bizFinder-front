@@ -4,17 +4,15 @@ import { MessageSquare, Send, Star } from 'lucide-react'
 import { accessToken } from '../auth/realm'
 import { useSession } from '../auth/session'
 import { createReview, ReviewConflict, ReviewLimited, ReviewUnauthorized } from '../api/reviews'
-import type { Review } from '../api/types'
 
 const maxComment = 2000
 
 type ReviewFormProps = {
   businessId: string
-  onCreated: (review: Review) => void
   onSaved: () => void
 }
 
-export function ReviewForm({ businessId, onCreated, onSaved }: ReviewFormProps) {
+export function ReviewForm({ businessId, onSaved }: ReviewFormProps) {
   const session = useSession()
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
@@ -49,10 +47,9 @@ export function ReviewForm({ businessId, onCreated, onSaved }: ReviewFormProps) 
     }
 
     try {
-      const review = await createReview(businessId, rating, trimmed || undefined, token)
+      await createReview(businessId, rating, trimmed || undefined, token)
       setComment('')
       setRating(0)
-      onCreated(review)
       onSaved()
     } catch (error) {
       if (error instanceof ReviewConflict) {

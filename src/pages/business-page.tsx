@@ -121,11 +121,9 @@ export function BusinessPage() {
 
       <ReviewForm
         businessId={business.id}
-        onCreated={(review) => setReviews((current) => [review, ...current])}
         onSaved={() => {
-          void getBusiness(placeId).then((next) => {
-            if (next) setBusiness(next)
-          })
+          setCursor({ id: placeId, offset: 0 })
+          setAttempt((value) => value + 1)
         }}
       />
 

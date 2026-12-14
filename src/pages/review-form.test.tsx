@@ -38,7 +38,7 @@ describe('ReviewForm', () => {
   it('shows a plain sentence when the catalog returns 409', async () => {
     post.mockReturnValue({ json: () => Promise.reject(conflict()) })
 
-    render(<ReviewForm businessId="1" onCreated={vi.fn()} onSaved={vi.fn()} />)
+    render(<ReviewForm businessId="1" onSaved={vi.fn()} />)
 
     fireEvent.click(screen.getByRole('radio', { name: '5 stars' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Comment' }), { target: { value: 'Nice bread' } })
