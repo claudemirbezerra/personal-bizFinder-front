@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetSessionForTests } from '../auth/realm'
 import { SessionProvider } from '../auth/session'
 import { SessionBar } from './session-bar'
 
 const keycloak = {
+  instances: 0,
   init: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),
@@ -14,6 +16,9 @@ const keycloak = {
 vi.mock('keycloak-js', () => ({
   default: class MockKeycloak {
     tokenParsed = keycloak.tokenParsed
+    constructor() {
+      keycloak.instances += 1
+    }
     init = (options: unknown) => keycloak.init(options)
     login = (options: unknown) => keycloak.login(options)
     register = (options: unknown) => keycloak.register(options)
@@ -31,6 +36,8 @@ function renderBar() {
 
 describe('SessionBar', () => {
   beforeEach(() => {
+    resetSessionForTests()
+    keycloak.instances = 0
     keycloak.init.mockReset()
     keycloak.login.mockReset()
     keycloak.register.mockReset()
@@ -48,8 +55,8 @@ describe('SessionBar', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(keycloak.login).toHaveBeenCalledOnce()
-    expect(keycloak.register).toHaveBeenCalledOnce()
+    await waitFor(() => expect(keycloak.login).toHaveBeenCalledOnce())
+    await waitFor(() => expect(keycloak.register).toHaveBeenCalledOnce())
     expect(screen.queryByLabelText(/password/i)).toBeNull()
   })
 
@@ -61,7 +68,7 @@ describe('SessionBar', () => {
     expect(await screen.findByText('Ada Lovelace')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
-    expect(keycloak.logout).toHaveBeenCalledOnce()
+    await waitFor(() => expect(keycloak.logout).toHaveBeenCalledOnce())
   })
 
   it('stays signed out with a plain sentence when sign-in cannot start', async () => {
@@ -70,5 +77,19 @@ describe('SessionBar', () => {
 
     expect(await screen.findByText("Sign-in didn't finish. You can keep browsing.")).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
+  })
+
+  it('builds a new adapter after a failed start and only then signs in', async () => {
+    keycloak.init.mockRejectedValueOnce(new Error('realm down')).mockResolvedValueOnce(false)
+    renderBar()
+
+    expect(await screen.findByText("Sign-in didn't finish. You can keep browsing.")).toBeTruthy()
+    expect(keycloak.instances).toBe(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    await waitFor(() => expect(keycloak.login).toHaveBeenCalledOnce())
+    expect(keycloak.init).toHaveBeenCalledTimes(2)
+    expect(keycloak.instances).toBe(2)
   })
 })
