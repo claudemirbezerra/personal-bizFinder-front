@@ -40,6 +40,15 @@ function ensureStarted(adapter: Keycloak): Promise<boolean> {
   return pending
 }
 
+export async function accessToken(): Promise<string> {
+  const adapter = getClient()
+  await ensureStarted(adapter)
+  if (!adapter.authenticated) throw new Error('signed out')
+  await adapter.updateToken(30)
+  if (!adapter.token) throw new Error('signed out')
+  return adapter.token
+}
+
 export function whenReady(action: (adapter: Keycloak) => Promise<void>): Promise<void> {
   const adapter = getClient()
   return ensureStarted(adapter).then(() => action(adapter))
