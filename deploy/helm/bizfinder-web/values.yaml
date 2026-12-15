@@ -1,0 +1,14 @@
+replicaCount: 1
+
+image:
+  repository: bizfinder-web
+  tag: local
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8080
+
+ingress:
+  className: nginx
+  host: web.local
+  path: /
