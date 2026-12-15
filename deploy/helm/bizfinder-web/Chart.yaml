@@ -1,0 +1,6 @@
+apiVersion: v2
+name: bizfinder-web
+description: Visitor web for the BizFinder lab
+type: application
+version: 0.1.0
+appVersion: local

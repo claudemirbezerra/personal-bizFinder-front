@@ -1,32 +1,36 @@
-# React + TypeScript + Vite
+# personal-bizFinder-front
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Visitor web for the BizFinder lab. Day-to-day work runs here against Compose. The cluster proof is a separate image on the lab's existing minikube.
 
-Currently, two official plugins are available:
+## Dev server
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Copy `.env.example` to `.env.local`. Those values point at Compose: catalog `http://localhost:8000` and Keycloak `http://localhost:8080`.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
+npm test
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open `http://localhost:5173`.
+
+## Cluster image
+
+The image bakes the tunnel catalog and the existing issuer. Build it from this directory:
+
+```powershell
+docker build -t bizfinder-web:local .
+minikube image load bizfinder-web:local
+helm upgrade --install bizfinder-web deploy/helm/bizfinder-web --namespace bizfinder
+kubectl rollout restart deployment/bizfinder-web --namespace bizfinder
+```
+
+The image tag stays `local`, so Helm alone will not restart pods after a rebuild; the rollout restart picks up the image just loaded into minikube.
+
+Open `http://localhost/` while `minikube tunnel` is running. That origin is a browser secure context, so PKCE (`crypto.subtle`) works for Keycloak sign-in. Removing the web release does not remove the lab:
+
+```powershell
+helm uninstall bizfinder-web -n bizfinder
+```
+
+`--import-realm` skips a realm that already exists. A running lab has to read client `web`, add redirect `http://localhost/*` and web origin `http://localhost` if they are missing, and write the client back. Leave `http://localhost:5173/*` and `http://localhost:5173` in place. A new cluster imports the edited realm file. The steps are in the lab repo at `specs/009-web-experience/quickstart.md`.
