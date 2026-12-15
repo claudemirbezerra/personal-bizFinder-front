@@ -22,6 +22,7 @@ The image bakes the tunnel catalog and the existing issuer. Build it from this d
 docker build -t bizfinder-web:local .
 minikube image load bizfinder-web:local
 helm upgrade --install bizfinder-web deploy/helm/bizfinder-web --namespace bizfinder
+kubectl rollout restart deployment/bizfinder-web --namespace bizfinder
 ```
 
 Open `http://localhost/` while `minikube tunnel` is running. That origin is a browser secure context, so PKCE (`crypto.subtle`) works for Keycloak sign-in. Removing the web release does not remove the lab:
