@@ -25,6 +25,8 @@ helm upgrade --install bizfinder-web deploy/helm/bizfinder-web --namespace bizfi
 kubectl rollout restart deployment/bizfinder-web --namespace bizfinder
 ```
 
+The image tag stays `local`, so Helm alone will not restart pods after a rebuild; the rollout restart picks up the image just loaded into minikube.
+
 Open `http://localhost/` while `minikube tunnel` is running. That origin is a browser secure context, so PKCE (`crypto.subtle`) works for Keycloak sign-in. Removing the web release does not remove the lab:
 
 ```powershell
