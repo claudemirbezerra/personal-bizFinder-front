@@ -26,6 +26,8 @@ export function BusinessPage() {
 
   if (placeId !== cursor.id) {
     setCursor({ id: placeId, offset: 0 })
+    setBusiness(null)
+    setReviews([])
     setPhase('loading')
   }
 
@@ -56,22 +58,19 @@ export function BusinessPage() {
     }
   }, [placeId, cursor.offset, attempt])
 
-  if (!placeId || phase === 'missing') {
-    return (
-      <main className="page">
+  const showPlace = Boolean(business) && phase !== 'missing'
+
+  return (
+    <main className="page">
+      <BackToSearch />
+      {!placeId || phase === 'missing' ? (
         <Status
           kind="not-found"
           title="We couldn't find that place"
           detail="The address doesn't match a place in the catalog."
         />
-      </main>
-    )
-  }
-
-  if (phase === 'failure') {
-    return (
-      <main className="page">
-        <BackToSearch />
+      ) : null}
+      {placeId && !showPlace && phase === 'failure' ? (
         <Status
           kind="failure"
           title="This place didn't load"
@@ -81,22 +80,10 @@ export function BusinessPage() {
             setAttempt((value) => value + 1)
           }}
         />
-      </main>
-    )
-  }
-
-  if (phase === 'loading' || !business) {
-    return (
-      <main className="page">
-        <BackToSearch />
-        <Status kind="loading" title="Opening this place" />
-      </main>
-    )
-  }
-
-  return (
-    <main className="page">
-      <BackToSearch />
+      ) : null}
+      {placeId && !showPlace && phase === 'loading' ? <Status kind="loading" title="Opening this place" /> : null}
+      {showPlace && business ? (
+        <>
       <header className="brand">
         <div>
           <h1>{business.name}</h1>
@@ -155,7 +142,6 @@ export function BusinessPage() {
             <button
               type="button"
               onClick={() => {
-                setPhase('loading')
                 setCursor({ id: cursor.id, offset: Math.max(0, cursor.offset - reviewPageSize) })
               }}
             >
@@ -167,7 +153,6 @@ export function BusinessPage() {
             <button
               type="button"
               onClick={() => {
-                setPhase('loading')
                 setCursor({ id: cursor.id, offset: cursor.offset + reviewPageSize })
               }}
             >
@@ -176,6 +161,8 @@ export function BusinessPage() {
             </button>
           ) : null}
         </div>
+      ) : null}
+        </>
       ) : null}
     </main>
   )
