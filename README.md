@@ -24,10 +24,10 @@ minikube image load bizfinder-web:local
 helm upgrade --install bizfinder-web deploy/helm/bizfinder-web --namespace bizfinder
 ```
 
-Open `http://web.local/` while `minikube tunnel` is running and `127.0.0.1 web.local` is in the hosts file. Removing the web release does not remove the lab:
+Open `http://localhost/` while `minikube tunnel` is running. That origin is a browser secure context, so PKCE (`crypto.subtle`) works for Keycloak sign-in. Removing the web release does not remove the lab:
 
 ```powershell
 helm uninstall bizfinder-web -n bizfinder
 ```
 
-`--import-realm` skips a realm that already exists. A running lab has to read client `web`, add redirect `http://web.local/*` and web origin `http://web.local` if they are missing, and write the client back. Leave `http://localhost:5173/*` and `http://localhost:5173` in place. A new cluster imports the edited realm file. The steps are in the lab repo at `specs/009-web-experience/quickstart.md`.
+`--import-realm` skips a realm that already exists. A running lab has to read client `web`, add redirect `http://localhost/*` and web origin `http://localhost` if they are missing, and write the client back. Leave `http://localhost:5173/*` and `http://localhost:5173` in place. A new cluster imports the edited realm file. The steps are in the lab repo at `specs/009-web-experience/quickstart.md`.

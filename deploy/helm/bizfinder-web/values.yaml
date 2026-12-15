@@ -10,5 +10,5 @@ service:
 
 ingress:
   className: nginx
-  host: web.local
+  host: localhost
   path: /
